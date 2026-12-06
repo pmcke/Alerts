@@ -1291,6 +1291,12 @@ def on_message(client, userdata, msg):
 
         station = (parts[1] or "").strip().lower()
         metric = (parts[2] or "").strip().lower()
+        # Ignore retained messages replayed by the broker on subscription.
+        # Only live messages count as station activity or update alert scenarios.
+        if msg.retain:
+            logger.debug("Ignoring retained MQTT message: %s", topic)
+            return
+
         now = datetime.now(timezone.utc)
 
         global last_any_mqtt
